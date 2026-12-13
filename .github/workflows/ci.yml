@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: PG16 · migrate · ruff · mypy · pytest
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_pw
+          POSTGRES_DB: ci_2887
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ci_2887"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:ci_pw@127.0.0.1:5432/ci_2887
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install (clean environment)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+
+      - name: Prove the server version
+        run: python -c "import os, psycopg; print(psycopg.connect(os.environ['DATABASE_URL'].replace('+psycopg', '')).execute('select version()').fetchone()[0])"
+
+      - name: Migrate from an empty schema
+        run: python -m alembic upgrade head
+
+      - name: No model/migration drift
+        run: python -m alembic check
+
+      - name: Lint
+        run: python -m ruff check app tests
+
+      - name: Types
+        run: python -m mypy app tests
+
+      - name: Tests
+        run: python -m pytest -v

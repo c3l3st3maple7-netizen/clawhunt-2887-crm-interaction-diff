@@ -1,0 +1,80 @@
+# 2026-12-13 · dedicated PostgreSQL 16.4 cluster (127.0.0.1:55806) · clean venv installed from PyPI
+# commands: sh scripts/pg_start.sh; DROP SCHEMA public CASCADE / CREATE SCHEMA public;
+#           python -m alembic upgrade head; python -m alembic check; python -m ruff check app tests;
+#           python -m mypy app tests; python -m pytest -v -o addopts=; sh scripts/pg_stop.sh
+
+postgres: PostgreSQL 16.4 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 7.5.0-3ubuntu1~18.04) 7.5.0, 64-bit
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> b702e099ba55, interaction history schema
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+All checks passed!
+Success: no issues found in 16 source files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /workspace/bounty-work/.venv2887/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/bounty-work/poc-2887
+configfile: pyproject.toml
+testpaths: tests
+plugins: cov-7.1.0, anyio-4.16.0
+collecting ... collected 39 items
+
+tests/test_history.py::test_history_is_newest_first_with_versions PASSED [  2%]
+tests/test_history.py::test_cursor_pagination_walks_the_whole_history PASSED [  5%]
+tests/test_history.py::test_summary_version_does_not_drift_across_pages PASSED [  7%]
+tests/test_history.py::test_a_cursor_below_the_first_sequence_number_is_refused PASSED [ 10%]
+tests/test_history.py::test_limit_defaults_to_twenty_and_max_is_one_hundred PASSED [ 12%]
+tests/test_history.py::test_a_bad_cursor_is_refused PASSED               [ 15%]
+tests/test_history.py::test_history_needs_the_read_permission PASSED     [ 17%]
+tests/test_history.py::test_history_is_tenant_scoped PASSED              [ 20%]
+tests/test_history.py::test_batch_write_logs_every_row_as_service_create PASSED [ 23%]
+tests/test_history.py::test_a_batch_with_one_bad_item_writes_nothing PASSED [ 25%]
+tests/test_history.py::test_batch_rejects_an_empty_list PASSED           [ 28%]
+tests/test_history.py::test_history_rows_belong_to_the_calling_tenant PASSED [ 30%]
+tests/test_migration.py::test_migration_round_trip PASSED                [ 33%]
+tests/test_rebuild.py::test_five_edits_rebuild_every_historical_version PASSED [ 35%]
+tests/test_rebuild.py::test_the_rebuild_tool_reproduces_every_version_without_the_api PASSED [ 38%]
+tests/test_rebuild.py::test_the_rebuild_tool_can_be_pinned_to_one_tenant PASSED [ 41%]
+tests/test_rebuild.py::test_current_version_is_the_stored_text PASSED    [ 43%]
+tests/test_rebuild.py::test_a_version_outside_the_range_is_refused PASSED [ 46%]
+tests/test_rebuild.py::test_a_missing_patch_is_reported_not_guessed PASSED [ 48%]
+tests/test_rebuild.py::test_a_tampered_patch_is_reported_not_returned_as_text PASSED [ 51%]
+tests/test_rebuild.py::test_a_null_summary_versions_as_empty_text PASSED [ 53%]
+tests/test_rebuild.py::test_writing_null_over_an_empty_summary_is_not_a_new_version PASSED [ 56%]
+tests/test_rebuild.py::test_a_one_character_change_in_a_5000_character_note_stays_small PASSED [ 58%]
+tests/test_rebuild.py::test_two_concurrent_summary_edits_keep_one_chain PASSED [ 61%]
+tests/test_rebuild.py::test_a_single_character_edit_at_either_end_stays_small PASSED [ 64%]
+tests/test_writes.py::test_creation_writes_one_history_row PASSED        [ 66%]
+tests/test_writes.py::test_patching_the_summary_stores_a_patch_not_two_texts PASSED [ 69%]
+tests/test_writes.py::test_a_next_action_edit_has_no_summary_key PASSED  [ 71%]
+tests/test_writes.py::test_a_no_op_patch_writes_no_history_row PASSED    [ 74%]
+tests/test_writes.py::test_an_unregistered_field_is_refused PASSED       [ 76%]
+tests/test_writes.py::test_redaction_happens_before_the_patch_is_written PASSED [ 79%]
+tests/test_writes.py::test_redacted_history_rebuilds_redacted_versions PASSED [ 82%]
+tests/test_writes.py::test_emoji_lengths_are_counted_in_code_points PASSED [ 84%]
+tests/test_writes.py::test_negative_duration_is_refused PASSED           [ 87%]
+tests/test_writes.py::test_unknown_interaction_is_404 PASSED             [ 89%]
+tests/test_writes.py::test_the_change_log_row_belongs_to_the_calling_tenant PASSED [ 92%]
+tests/test_writes.py::test_a_free_text_next_action_is_redacted_in_the_history PASSED [ 94%]
+tests/test_writes.py::test_one_patch_changing_summary_and_another_field_is_one_history_row PASSED [ 97%]
+tests/test_writes.py::test_record_change_accepts_the_published_signature PASSED [100%]
+
+=============================== warnings summary ===============================
+../.venv2887/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10
+  /workspace/bounty-work/.venv2887/lib/python3.12/site-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+../.venv2887/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/bounty-work/.venv2887/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 39 passed, 2 warnings in 30.97s ========================
